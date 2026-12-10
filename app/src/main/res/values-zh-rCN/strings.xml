@@ -1,8 +1,8 @@
 <resources>
     <string name="tile_label">圈定即搜</string>
     <string name="gesture_hint">从屏幕左下角或右下角斜向上滑动。</string>
-    <string name="status_configured">底角手势已启用</string>
-    <string name="status_not_configured">底角手势未启用</string>
+    <string name="status_configured">底角助理已配置</string>
+    <string name="status_not_configured">底角助理未配置</string>
     <string name="more_settings">更多设置</string>
     <string name="status_google">Google 应用</string>
     <string name="status_permission">系统设置授权</string>
@@ -11,6 +11,9 @@
     <string name="ready">已就绪</string>
     <string name="needs_setup">待设置</string>
     <string name="enable_gesture">启用底角手势</string>
+    <string name="reenable_gesture">重新启用底角手势</string>
+    <string name="navigation_settings">导航条设置</string>
+    <string name="navigation_setting_hint">打开“数字助手应用程序”。</string>
     <string name="search_now">打开圈定即搜</string>
     <string name="permission_title">授权修改系统设置</string>
     <string name="shizuku_not_running">启动 Shizuku 后，返回这里授权。</string>

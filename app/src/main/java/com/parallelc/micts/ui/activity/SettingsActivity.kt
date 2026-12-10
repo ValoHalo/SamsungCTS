@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -77,6 +78,12 @@ private fun SetupScreen(refreshVersion: Int, triggerError: Boolean, shizuku: Shi
     fun open(intent: Intent) {
         runCatching { context.startActivity(intent) }.onFailure { feedback = resources.getString(R.string.open_failed) }
     }
+    fun openNavigationSettings() {
+        runCatching {
+            context.startActivity(Intent("com.samsung.settings.NAVIGATION_BAR_SETTING").setPackage("com.android.settings"))
+        }.onFailure { open(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }
+        Toast.makeText(context, R.string.navigation_setting_hint, Toast.LENGTH_SHORT).show()
+    }
 
     Scaffold(topBar = {
         TopAppBar(title = { Text(stringResource(R.string.app_name)) }, actions = {
@@ -94,15 +101,20 @@ private fun SetupScreen(refreshVersion: Int, triggerError: Boolean, shizuku: Shi
                     if (!google) Text(stringResource(R.string.setup_google_missing))
                     if (SamsungSetup.isSamsung() && google && permission && (!configured || !enabled)) {
                         Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), onClick = {
-                            feedback = SamsungSetup.enable(context).exceptionOrNull()?.message.orEmpty()
+                            val result = SamsungSetup.enable(context)
+                            feedback = result.exceptionOrNull()?.message.orEmpty()
                             refresh()
-                        }) { Text(stringResource(R.string.enable_gesture)) }
+                            if (result.isSuccess && !enabled) openNavigationSettings()
+                        }) { Text(stringResource(if (enabled) R.string.reenable_gesture else R.string.enable_gesture)) }
                     }
                     if (google) {
                         OutlinedButton(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             onClick = { open(Intent(context, MainActivity::class.java)) }) {
                             Text(stringResource(R.string.search_now))
                         }
+                    }
+                    if (configured && SamsungSetup.isSamsung()) {
+                        TextButton(onClick = { openNavigationSettings() }) { Text(stringResource(R.string.navigation_settings)) }
                     }
                 }
             }

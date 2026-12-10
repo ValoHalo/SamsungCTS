@@ -2,8 +2,8 @@
     <string name="app_name" translatable="false">SamsungCTS</string>
     <string name="tile_label">Circle to Search</string>
     <string name="gesture_hint">Swipe diagonally up from either bottom corner.</string>
-    <string name="status_configured">Corner gesture is on</string>
-    <string name="status_not_configured">Corner gesture is off</string>
+    <string name="status_configured">Corner assistant configured</string>
+    <string name="status_not_configured">Corner assistant not configured</string>
     <string name="more_settings">More settings</string>
     <string name="status_google">Google app</string>
     <string name="status_permission">Settings permission</string>
@@ -12,6 +12,9 @@
     <string name="ready">Ready</string>
     <string name="needs_setup">Needs setup</string>
     <string name="enable_gesture">Enable corner gesture</string>
+    <string name="reenable_gesture">Re-enable corner gesture</string>
+    <string name="navigation_settings">Navigation bar settings</string>
+    <string name="navigation_setting_hint">Turn on “Assistant app”.</string>
     <string name="search_now">Open Circle to Search</string>
     <string name="permission_title">Allow changes to system settings</string>
     <string name="shizuku_not_running">Start Shizuku, then return here to grant access.</string>

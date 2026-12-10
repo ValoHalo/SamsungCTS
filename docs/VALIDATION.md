@@ -1,8 +1,17 @@
 # Validation
 
-Validated on 2026-10-31 against a stock Samsung S23 SM-S9110, CHC, Android 16 / One UI 8.5, firmware S9110ZCS8FZG1. These results refer to this fork's APK, not only the preceding standalone proof of concept.
+## Galaxy Tab S9+ — bottom-corner gesture (2026-12-10)
+
+Tested on the Chinese-market SM-X810, CHN, Android 16 / One UI 8.5, firmware `X810ZCS6EZK1`.
+
+- SamsungCTS 0.1.1 showed the gesture as enabled. The assistant and voice interaction components were set, swipe navigation was active (`navigation_mode=2`), and `navigationbar_splugin_flags=12`. The separate **Settings → Display → Navigation bar → 数字助手应用程序** switch was off (`assist_touch_gesture_enabled=0`).
+- The switch was turned on in Samsung's navigation bar settings; ADB then reported `1`. The first corner invocation brought up Samsung's assistant chooser. Selecting Google replaced the SamsungCTS assistant component, so **Enable corner gesture** was selected again in SamsungCTS.
+- A subsequent upward swipe from the lower-left corner of the navigation settings page sent `android.intent.action.ASSIST` from SystemUI to SamsungCTS. Google's `LensientActivity` then took focus.
+- With 0.1.2 installed, the home screen showed the configured assistant, its Navigation bar settings button opened the system page, and swiping from each lower corner sent ASSIST to SamsungCTS and brought Google's circle selection UI to the foreground.
 
 ## 0.1.1 — Shizuku authorization (2026-11-01)
+
+S23 SM-S9110 (CHC), Android 16 / One UI 8.5, firmware `S9110ZCS8FZG1`. The 0.1.0 baseline below was tested on the same phone on 2026-10-31.
 
 - Debug and Release builds/Lint passed (0 errors, 19 non-blocking warnings each).
 - Both APKs passed the module-artifact scan, now also checking `rikka.sui` and `libsui.so`. R8 `-checkdiscard` ensures the unused SDK backend is removed.

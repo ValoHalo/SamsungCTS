@@ -19,7 +19,7 @@
 
 ## 配置
 
-1. 安装并更新 Google 应用，将 Google 设为默认数字助理。首次出现三星助理选择窗口时，选择 Google 并确认。
+1. 安装并更新 Google 应用，将 Google 设为默认数字助理。
 2. 安装 SamsungCTS，选择一种一次性授权方式：
 
    - **Shizuku**：通过无线调试或 ADB 启动 Shizuku 13+，回到 SamsungCTS 点击“使用 Shizuku 授权”，允许请求。应用只为自己授予设置权限，完成后关闭临时授权服务。之后不需要 Shizuku 保持运行。
@@ -30,8 +30,8 @@
    ```
 
 3. 在 SamsungCTS 的应用程序信息 → 电池/后台运行中选择 **不受限制**，并确认允许。国行可能默认禁止新应用自启动，导致开机广播被跳过。
-4. 在应用中点击 **启用底角手势**。需使用系统滑动手势导航。
-5. 用底角斜滑或应用内测试入口验证搜索。如果首次助理选择覆盖了配置，选择 Google 后回应用重新启用。
+4. 在 **设置 → 显示 → 导航条** 选择 **全面屏手势**。回到 SamsungCTS 点 **启用底角手势**，应用会打开导航条设置。打开 **数字助手应用程序**。以后也可以从 SamsungCTS 首页的 **导航条设置** 进入。
+5. 从任一底角向内斜上滑动。如果首次滑动弹出三星助理选择窗口，选 **Google** 并确认，然后回到 SamsungCTS，点 **重新启用底角手势**。
 
 如果此前使用独立的“Google 圈搜手势”辅助应用，先在旧工具中恢复原配置，再启用 SamsungCTS，避免开机时相互覆盖。SamsungCTS 不需要安装原版 MiCTS。
 
@@ -41,12 +41,12 @@
 
 - 最低 Android 13，界面配置面向三星 One UI。
 - Binder 格式已核对 AOSP Android 13–17，以及 S23 国行 Android 16 和 S24 港行 Android 17 的框架文件；实际功能仍取决于设备固件和 Google 应用支持。
-- 首个实机验证目标为 S23 CHC / One UI 8.5。测试状态见 [验证记录](docs/VALIDATION.md)。
+- 已在国行 Galaxy S23 和 Galaxy Tab S9+（One UI 8.5）上通过底角手势打开 Google 圈定搜索。各设备的测试项目见[验证记录](docs/VALIDATION.md)。
 - Google 搜索需要可用网络。本应用不提供代理，不包含 GMS 策略调整，也不能保证其他应用如何判定设备环境。
 
 ## 权限
 
-主动申请 `WRITE_SECURE_SETTINGS`（Shizuku 或 ADB 一次授予）、`RECEIVE_BOOT_COMPLETED`，以及可选 Shizuku 客户端授权。没有网络、无障碍、悬浮窗、截图或 root 权限。仅修改三个已备份的系统设置：`assistant`、`voice_interaction_service`、`navigationbar_splugin_flags`。
+主动申请 `WRITE_SECURE_SETTINGS`（Shizuku 或 ADB 一次授予）、`RECEIVE_BOOT_COMPLETED`，以及可选 Shizuku 客户端授权。没有网络、无障碍、悬浮窗、截图或 root 权限。SamsungCTS 备份和恢复三项设置：`assistant`、`voice_interaction_service` 和 `navigationbar_splugin_flags`。“数字助手应用程序”开关由你在系统的导航条设置中管理。
 
 Shizuku 接入只接受 ADB 身份，通过受跨用户权限保护的 provider 接收 Binder；不初始化 Sui。授权服务没有通用命令执行接口，只能为本应用授予 `WRITE_SECURE_SETTINGS`，并在完成或超时后销毁。Debug 与 Release 均启用裁剪，并强制检查未使用的 Sui 类已移除。正常的 Shizuku 客户端声明会保留，不承诺其他软件无法识别。
 
