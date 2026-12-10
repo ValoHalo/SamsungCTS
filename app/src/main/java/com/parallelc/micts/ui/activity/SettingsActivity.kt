@@ -71,6 +71,7 @@ private fun SetupScreen(refreshVersion: Int, triggerError: Boolean, shizuku: Shi
     var feedback by rememberSaveable { mutableStateOf("") }
     var confirmRestore by rememberSaveable { mutableStateOf(false) }
     var showAdb by rememberSaveable { mutableStateOf(false) }
+    var showMore by rememberSaveable { mutableStateOf(false) }
     val shizukuRunning = remember(refreshVersion) { shizuku.running() }
     val command = "adb shell pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS"
     fun open(intent: Intent) {
@@ -78,47 +79,44 @@ private fun SetupScreen(refreshVersion: Int, triggerError: Boolean, shizuku: Shi
     }
 
     Scaffold(topBar = {
-        TopAppBar(title = { Text("SamsungCTS") }, actions = {
-            TextButton(onClick = {
-                open(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ValoHalo/SamsungCTS")))
-            }) { Text(stringResource(R.string.source_code)) }
+        TopAppBar(title = { Text(stringResource(R.string.app_name)) }, actions = {
+            TextButton(onClick = { showMore = true }) { Text(stringResource(R.string.more_settings)) }
         })
     }) { insets ->
         Column(Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.setup_intro), style = MaterialTheme.typography.headlineSmall)
-            Text("${Build.MODEL} · Android ${Build.VERSION.RELEASE} · v${BuildConfig.VERSION_NAME}",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!SamsungSetup.isSamsung()) {
-                Text(stringResource(R.string.setup_samsung_only), color = MaterialTheme.colorScheme.error)
-            }
             ElevatedCard(shape = RoundedCornerShape(24.dp)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(if (configured) R.string.status_configured else R.string.status_not_configured),
                         style = MaterialTheme.typography.titleLarge)
-                    StatusRow(R.string.status_google, google)
-                    StatusRow(R.string.status_permission, permission)
-                    StatusRow(R.string.status_background, background)
-                    StatusRow(R.string.status_boot, enabled)
-                    Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        enabled = permission && google && SamsungSetup.isSamsung(), onClick = {
-                            val result = SamsungSetup.enable(context)
-                            feedback = result.exceptionOrNull()?.message ?: resources.getString(R.string.setup_enabled)
+                    Text(stringResource(R.string.gesture_hint))
+                    if (!SamsungSetup.isSamsung()) Text(stringResource(R.string.setup_samsung_only))
+                    if (!google) Text(stringResource(R.string.setup_google_missing))
+                    if (SamsungSetup.isSamsung() && google && permission && (!configured || !enabled)) {
+                        Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), onClick = {
+                            feedback = SamsungSetup.enable(context).exceptionOrNull()?.message.orEmpty()
                             refresh()
                         }) { Text(stringResource(R.string.enable_gesture)) }
-                    OutlinedButton(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = google,
-                        onClick = { open(Intent(context, MainActivity::class.java)) }) {
-                        Text(stringResource(R.string.search_now))
+                    }
+                    if (google) {
+                        OutlinedButton(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            onClick = { open(Intent(context, MainActivity::class.java)) }) {
+                            Text(stringResource(R.string.search_now))
+                        }
                     }
                 }
             }
             if (triggerError) Text(stringResource(R.string.trigger_failed_help), color = MaterialTheme.colorScheme.error)
             if (feedback.isNotEmpty()) Text(feedback, style = MaterialTheme.typography.bodyMedium)
-            if (shizuku.message.isNotEmpty()) Text(shizuku.message, style = MaterialTheme.typography.bodyMedium)
-            if (lastError.isNotEmpty()) Text(lastError, color = MaterialTheme.colorScheme.error)
-            if (!permission) {
-                SetupCard(R.string.permission_title, R.string.permission_body) {
-                    Text(stringResource(if (shizukuRunning) R.string.shizuku_ready else R.string.shizuku_not_running))
+            if (lastError.isNotEmpty() && lastError != feedback) Text(lastError, color = MaterialTheme.colorScheme.error)
+            if (SamsungSetup.isSamsung() && !permission) {
+                SetupCard(R.string.permission_title) {
+                    val grantHint = when {
+                        shizuku.message.isNotEmpty() -> shizuku.message
+                        !shizukuRunning -> stringResource(R.string.shizuku_not_running)
+                        else -> ""
+                    }
+                    if (grantHint.isNotEmpty()) Text(grantHint)
                     if (shizukuRunning) {
                         Button(onClick = { shizuku.request() }, enabled = !shizuku.busy,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
@@ -140,36 +138,54 @@ private fun SetupScreen(refreshVersion: Int, triggerError: Boolean, shizuku: Shi
                     }
                 }
             }
-            if (!background) {
-                SetupCard(R.string.background_title, R.string.background_body) {
+            if (enabled && !background) {
+                SetupCard(R.string.background_title) {
+                    Text(stringResource(R.string.background_body))
                     TextButton(onClick = { open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.parse("package:${context.packageName}"))) }) { Text(stringResource(R.string.open_app_settings)) }
                 }
             }
             if (legacy && !enabled) {
-                SetupCard(R.string.migration_title, R.string.migration_body) {
+                SetupCard(R.string.migration_title) {
+                    Text(stringResource(R.string.migration_body))
                     TextButton(onClick = {
                         context.packageManager.getLaunchIntentForPackage("dev.oscopex.searchgesture")?.let { open(it) }
                     }) { Text(stringResource(R.string.open_previous_helper)) }
                 }
             }
-            SetupCard(R.string.usage_title, R.string.usage_body) {
-                TextButton(onClick = { open(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }) {
-                    Text(stringResource(R.string.assistant_settings))
-                }
-                TextButton(onClick = {
-                    context.getSystemService(StatusBarManager::class.java).requestAddTileService(
-                        ComponentName(context, LaunchTileService::class.java), resources.getString(R.string.tile_label),
-                        Icon.createWithResource(context, R.drawable.ic_tile_service), context.mainExecutor) { }
-                }) { Text(stringResource(R.string.add_tile)) }
+        }
+    }
+    if (showMore) ModalBottomSheet(onDismissRequest = { showMore = false }) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.more_settings), style = MaterialTheme.typography.titleLarge)
+            TextButton(onClick = { open(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }) {
+                Text(stringResource(R.string.assistant_settings))
             }
+            TextButton(onClick = {
+                context.getSystemService(StatusBarManager::class.java).requestAddTileService(
+                    ComponentName(context, LaunchTileService::class.java), resources.getString(R.string.tile_label),
+                    Icon.createWithResource(context, R.drawable.ic_tile_service), context.mainExecutor) { }
+            }) { Text(stringResource(R.string.add_tile)) }
+            if (hasBackup) TextButton(enabled = permission, onClick = {
+                showMore = false
+                confirmRestore = true
+            }) { Text(stringResource(R.string.restore_original)) }
+            HorizontalDivider()
+            StatusRow(R.string.status_google, google)
+            StatusRow(R.string.status_permission, permission)
+            StatusRow(R.string.status_background, background)
+            StatusRow(R.string.status_boot, enabled)
             if (lastBoot > 0) Text(stringResource(R.string.last_boot,
                 DateFormat.getDateTimeInstance().format(Date(lastBoot))),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = permission && hasBackup,
-                onClick = { confirmRestore = true }) { Text(stringResource(R.string.restore_original)) }
-            Text(stringResource(R.string.scope_note), style = MaterialTheme.typography.bodySmall,
+            Text("${Build.MODEL} · Android ${Build.VERSION.RELEASE} · SamsungCTS ${BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.attribution), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { open(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ValoHalo/SamsungCTS"))) }) {
+                Text(stringResource(R.string.source_code))
+            }
         }
     }
     if (confirmRestore) AlertDialog(onDismissRequest = { confirmRestore = false },
@@ -195,11 +211,10 @@ private fun StatusRow(label: Int, ready: Boolean) {
 }
 
 @Composable
-private fun SetupCard(title: Int, body: Int, actions: @Composable ColumnScope.() -> Unit) {
+private fun SetupCard(title: Int, actions: @Composable ColumnScope.() -> Unit) {
     OutlinedCard(shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
             actions()
         }
     }
